@@ -2,6 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 xcodegen generate
-xcodebuild -project GMessages.xcodeproj -scheme GMessages -configuration Debug \
+xcodebuild -project Gooseneck.xcodeproj -scheme Gooseneck -configuration Debug \
   -derivedDataPath build build | tail -n 20
-echo "Built: build/Build/Products/Debug/GMessages.app"
+echo "Built: build/Build/Products/Debug/Gooseneck.app"

@@ -1,29 +1,29 @@
-name: GMessages
+name: Gooseneck
 options:
   bundleIdPrefix: dev.local
   deploymentTarget:
     macOS: "14.0"
 targets:
-  GMessages:
+  Gooseneck:
     type: application
     platform: macOS
     sources:
       - Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.local.gmessages
+        PRODUCT_BUNDLE_IDENTIFIER: dev.local.gooseneck
         SWIFT_VERSION: 5.0
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
         ENABLE_HARDENED_RUNTIME: NO
-        CODE_SIGN_ENTITLEMENTS: Sources/GMessages.entitlements
+        CODE_SIGN_ENTITLEMENTS: Sources/Gooseneck.entitlements
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: GMessages
+        CFBundleDisplayName: Gooseneck
         LSApplicationCategoryType: public.app-category.social-networking
         NSPrincipalClass: NSApplication
         LSMinimumSystemVersion: "14.0"

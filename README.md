@@ -1,4 +1,4 @@
-# GMessages
+# Gooseneck
 
 A macOS app that hosts Google Messages for Web (https://messages.google.com/web) in a native window.
 
@@ -13,7 +13,7 @@ It keeps you paired across launches, shows macOS notifications for new messages,
 
 ```sh
 ./scripts/build.sh
-open build/Build/Products/Debug/GMessages.app
+open build/Build/Products/Debug/Gooseneck.app
 ```
 
 ## Pairing

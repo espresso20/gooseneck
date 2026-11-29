@@ -12,7 +12,7 @@ final class MainWindowController: NSWindowController {
         )
         window.contentViewController = webViewController
         window.setContentSize(NSSize(width: 1100, height: 760))
-        window.title = "GMessages"
+        window.title = "Gooseneck"
         window.minSize = NSSize(width: 600, height: 400)
         // Closing hides the window; the Dock icon brings it back.
         window.isReleasedWhenClosed = false

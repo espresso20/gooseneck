@@ -60,7 +60,7 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
             count = parsed
         }
         NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
-        view.window?.title = "GMessages"
+        view.window?.title = "Gooseneck"
     }
 
     // MARK: - WKNavigationDelegate
