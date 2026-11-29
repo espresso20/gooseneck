@@ -1,9 +1,11 @@
 import AppKit
+import Carbon.HIToolbox
 import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var windowController: MainWindowController?
     private var statusItemController: StatusItemController?
+    private var hotKey: HotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = buildMainMenu()
@@ -17,6 +19,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                                                selector: #selector(unreadCountChanged(_:)),
                                                name: .gooseneckUnreadCountChanged,
                                                object: nil)
+        hotKey = HotKey(keyCode: UInt32(kVK_ANSI_M),
+                        modifiers: UInt32(controlKey | optionKey)) { [weak self] in
+            self?.toggleFromHotKey()
+        }
+    }
+
+    // Shows Gooseneck if it is hidden or behind, hides it if it is frontmost and visible.
+    private func toggleFromHotKey() {
+        if NSApp.isActive, windowController?.window?.isVisible == true {
+            NSApp.hide(nil)
+        } else {
+            showMainWindow()
+        }
     }
 
     @objc private func unreadCountChanged(_ notification: Notification) {
