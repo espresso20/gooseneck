@@ -35,10 +35,15 @@ open build/Build/Products/Debug/Gooseneck.app
 
 ## Pairing
 
-Two ways to pair:
+Sign in with the Google account your phone's Messages app uses:
 
-- QR code: View → Pair with QR Code. On the phone, open Messages → ⋮ → Device pairing → QR code scanner.
-- Google account: sign in with your **password** and 2FA. Passkeys don't work. WKWebView only supports them in apps Apple grants the web-browser entitlement.
+1. Click **Sign in** and enter your email.
+2. Choose **Enter your password**, not the passkey. Passkeys don't work here: macOS only allows them inside an app's web view for real web browsers or apps the website itself trusts.
+3. Approve the sign-in on your phone when Google asks.
+
+You stay paired after that. To get back to the sign-in screen later, use View → Sign In Page.
+
+Google no longer offers QR-code pairing on the web, so account sign-in is the only option.
 
 ## Notifications
 
@@ -56,7 +61,7 @@ Gooseneck is a native window around Google Messages for Web. It bridges the page
 
 - Notifications depend on the web page using the browser Notification API. If the page doesn't use it, you get no notifications.
 - The Dock badge and menu bar count depend on the page title containing the unread count in parentheses. If Google changes the title format, both stop updating.
-- Passkeys don't work. Pair with a QR code or your password.
+- Passkeys don't work. Sign in with your password instead.
 - Launch at Login only works when the app is in /Applications. Use `./scripts/install.sh`.
 
 ## License

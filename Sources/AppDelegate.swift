@@ -146,7 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                                       action: #selector(reloadPage(_:)),
                                       keyEquivalent: "r")
         reload.target = self
-        let pair = viewMenu.addItem(withTitle: "Pair with QR Code",
+        let pair = viewMenu.addItem(withTitle: "Sign In Page",
                                     action: #selector(showPairingCode(_:)),
                                     keyEquivalent: "")
         pair.target = self

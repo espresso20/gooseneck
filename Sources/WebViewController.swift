@@ -67,7 +67,7 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
         webView.reload()
     }
 
-    // Google Messages' QR code pairing page.
+    // Google Messages' sign-in page (redirects to the conversations list when already paired).
     func showPairing() {
         webView.load(URLRequest(url: URL(string: "https://messages.google.com/web/authentication")!))
     }
