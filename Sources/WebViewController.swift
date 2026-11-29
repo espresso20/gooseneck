@@ -22,12 +22,20 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
                                 forMainFrameOnly: true)
         configuration.userContentController.addUserScript(shim)
         configuration.userContentController.add(NotificationBridge.shared, name: "notify")
+        configuration.userContentController.add(NotificationBridge.shared, name: "log")
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init(nibName: nil, bundle: nil)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.customUserAgent = safariUserAgent
         webView.allowsBackForwardNavigationGestures = false
+        // Lets Safari's Develop menu attach to the page for debugging.
+        webView.isInspectable = true
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(appDidBecomeActive),
+                           name: NSApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(appDidResignActive),
+                           name: NSApplication.didResignActiveNotification, object: nil)
         titleObservation = webView.observe(\.title, options: [.new]) { [weak self] webView, _ in
             self?.updateBadge(for: webView.title)
         }
@@ -44,6 +52,13 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
     override func viewDidLoad() {
         super.viewDidLoad()
         webView.load(URLRequest(url: Self.startURL))
+    }
+
+    @objc private func appDidBecomeActive() { setPageActive(true) }
+    @objc private func appDidResignActive() { setPageActive(false) }
+
+    private func setPageActive(_ active: Bool) {
+        webView.evaluateJavaScript("window.__gooseneckSetActive && window.__gooseneckSetActive(\(active))")
     }
 
     func reload() {
