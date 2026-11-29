@@ -2,6 +2,7 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowController: MainWindowController?
+    private var statusItemController: StatusItemController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = buildMainMenu()
@@ -9,6 +10,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController = controller
         controller.showMain()
         NotificationBridge.shared.requestAuthorization()
+        let statusItem = StatusItemController()
+        statusItemController = statusItem
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(unreadCountChanged(_:)),
+                                               name: .gooseneckUnreadCountChanged,
+                                               object: nil)
+    }
+
+    @objc private func unreadCountChanged(_ notification: Notification) {
+        let count = notification.userInfo?["count"] as? Int ?? 0
+        statusItemController?.setUnreadCount(count)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

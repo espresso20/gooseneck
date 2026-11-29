@@ -75,6 +75,8 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
             count = parsed
         }
         NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        NotificationCenter.default.post(name: .gooseneckUnreadCountChanged, object: nil,
+                                        userInfo: ["count": count])
         view.window?.title = "Gooseneck"
     }
 
