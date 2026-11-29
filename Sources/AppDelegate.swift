@@ -1,6 +1,7 @@
 import AppKit
+import ServiceManagement
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var windowController: MainWindowController?
     private var statusItemController: StatusItemController?
 
@@ -42,6 +43,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController?.webViewController.reload()
     }
 
+    @objc func toggleLaunchAtLogin(_ sender: Any?) {
+        do {
+            if SMAppService.mainApp.status == .enabled {
+                try SMAppService.mainApp.unregister()
+            } else {
+                try SMAppService.mainApp.register()
+            }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not change Launch at Login"
+            alert.informativeText = error.localizedDescription
+            alert.alertStyle = .warning
+            alert.runModal()
+        }
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(toggleLaunchAtLogin(_:)) {
+            menuItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        }
+        return true
+    }
+
     // MARK: - Main menu
 
     private func buildMainMenu() -> NSMenu {
@@ -54,6 +78,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(withTitle: "About Gooseneck",
                         action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
                         keyEquivalent: "")
+        let launchItem = appMenu.addItem(withTitle: "Launch at Login",
+                                         action: #selector(toggleLaunchAtLogin(_:)),
+                                         keyEquivalent: "")
+        launchItem.target = self
+        // The separator below also closes this group; no second one added.
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Hide Gooseneck",
                         action: #selector(NSApplication.hide(_:)),
