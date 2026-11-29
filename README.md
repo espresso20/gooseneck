@@ -6,23 +6,24 @@ Text from your Mac with your Android phone, the way iPhone users do with iMessag
 
 It keeps you paired across launches, shows macOS notifications for new messages, shows the unread count on the Dock icon and in the menu bar, and opens outside links in your default browser.
 
-## Requirements
+## Download
 
-- macOS 14 or later
-- An Android phone with Google Messages
-- Xcode, and XcodeGen: `brew install xcodegen`
+Get `Gooseneck-<version>-macOS.zip` from [Releases](https://github.com/espresso20/gooseneck/releases/latest). It runs on macOS 14 or later, on Apple silicon and Intel. You need an Android phone with Google Messages.
 
-There's no prebuilt download yet, so you build it yourself.
+1. Unzip it and drag `Gooseneck.app` into Applications.
+2. Open it. macOS will block it the first time, because the app isn't signed with an Apple Developer ID. Go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**. You only do this once.
+   Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Gooseneck.app`
+3. Pair (below), allow notifications when macOS asks, and turn on Gooseneck → Launch at Login if you want it always running.
 
-## Quick start
+## Build from source
+
+Requires Xcode and XcodeGen (`brew install xcodegen`).
 
 ```sh
 git clone https://github.com/espresso20/gooseneck.git
 cd gooseneck
 ./scripts/install.sh
 ```
-
-Then pair (below), allow notifications when macOS asks, and turn on Gooseneck → Launch at Login if you want it always running.
 
 ## Install
 
