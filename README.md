@@ -1,13 +1,28 @@
+<p align="center"><img src="Sources/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" alt="Gooseneck icon"></p>
+
 # Gooseneck
 
-A macOS app that hosts Google Messages for Web (https://messages.google.com/web) in a native window.
+Text from your Mac with your Android phone, the way iPhone users do with iMessage. Gooseneck is a small macOS app that runs Google Messages for Web (https://messages.google.com/web) in its own native window, instead of a browser tab.
 
 It keeps you paired across launches, shows macOS notifications for new messages, shows the unread count on the Dock icon and in the menu bar, and opens outside links in your default browser.
 
 ## Requirements
 
-- Xcode
-- XcodeGen: `brew install xcodegen`
+- macOS 14 or later
+- An Android phone with Google Messages
+- Xcode, and XcodeGen: `brew install xcodegen`
+
+There's no prebuilt download yet, so you build it yourself.
+
+## Quick start
+
+```sh
+git clone https://github.com/espresso20/gooseneck.git
+cd gooseneck
+./scripts/install.sh
+```
+
+Then pair (below), allow notifications when macOS asks, and turn on Gooseneck → Launch at Login if you want it always running.
 
 ## Install
 
@@ -23,7 +38,7 @@ Turn on Launch at Login from the app menu: Gooseneck → Launch at Login.
 
 ```sh
 ./scripts/build.sh
-open build/Build/Debug/Gooseneck.app
+open build/Build/Products/Debug/Gooseneck.app
 ```
 
 ## Pairing
@@ -51,3 +66,9 @@ Gooseneck is a native window around Google Messages for Web. It bridges the page
 - The Dock badge and menu bar count depend on the page title containing the unread count in parentheses. If Google changes the title format, both stop updating.
 - Passkeys don't work. Pair with a QR code or your password.
 - Launch at Login only works when the app is in /Applications. Use `./scripts/install.sh`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+Gooseneck is an independent project. It is not affiliated with or endorsed by Google. Google Messages is a trademark of Google LLC.
