@@ -11,7 +11,9 @@ xcodebuild -project Gooseneck.xcodeproj -scheme Gooseneck -configuration Release
   -derivedDataPath build -quiet build
 
 echo "Quitting Gooseneck if it is running"
-osascript -e 'quit app "Gooseneck"' || true
+osascript -e 'quit app "Gooseneck"' >/dev/null 2>&1 || true
+for _ in 1 2 3 4 5; do pgrep -x Gooseneck >/dev/null || break; sleep 1; done
+pkill -x Gooseneck 2>/dev/null || true
 sleep 1
 
 echo "Replacing /Applications/Gooseneck.app"
