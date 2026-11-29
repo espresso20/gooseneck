@@ -25,17 +25,9 @@ cd gooseneck
 ./scripts/install.sh
 ```
 
-## Install
+`install.sh` builds a Release copy, replaces `/Applications/Gooseneck.app` and opens it. Launch at Login only works from /Applications. Rebuilding keeps your pairing.
 
-```sh
-./scripts/install.sh
-```
-
-This builds a Release copy and replaces `/Applications/Gooseneck.app`. Launch at login needs the app in /Applications, which is why the script exists. The Release build uses the same bundle ID and data store as the Debug build, so your pairing carries over.
-
-Turn on Launch at Login from the app menu: Gooseneck → Launch at Login.
-
-## Build and run
+For a quick debug build without installing:
 
 ```sh
 ./scripts/build.sh
