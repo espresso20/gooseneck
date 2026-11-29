@@ -8,18 +8,29 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
     private static let allowedDomains = ["google.com", "gstatic.com", "googleusercontent.com", "googleapis.com"]
     private static let startURL = URL(string: "https://messages.google.com/web/conversations")!
 
+    private static let unreadRegex = try? NSRegularExpression(pattern: #"\((\d+)\)"#)
+
     private let webView: WKWebView
+    private var titleObservation: NSKeyValueObservation?
 
     init() {
         let configuration = WKWebViewConfiguration()
         // Default store is persistent, which keeps the pairing across launches.
         configuration.websiteDataStore = .default()
+        let shim = WKUserScript(source: NotificationBridge.shimSource,
+                                injectionTime: .atDocumentStart,
+                                forMainFrameOnly: true)
+        configuration.userContentController.addUserScript(shim)
+        configuration.userContentController.add(NotificationBridge.shared, name: "notify")
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init(nibName: nil, bundle: nil)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.customUserAgent = safariUserAgent
         webView.allowsBackForwardNavigationGestures = false
+        titleObservation = webView.observe(\.title, options: [.new]) { [weak self] webView, _ in
+            self?.updateBadge(for: webView.title)
+        }
     }
 
     required init?(coder: NSCoder) {
@@ -37,6 +48,19 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
 
     func reload() {
         webView.reload()
+    }
+
+    // Page titles like "Messages (3)" carry the unread count. Best effort: depends on the page.
+    private func updateBadge(for title: String?) {
+        var count = 0
+        if let title, let regex = Self.unreadRegex,
+           let match = regex.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)),
+           let range = Range(match.range(at: 1), in: title),
+           let parsed = Int(title[range]) {
+            count = parsed
+        }
+        NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        view.window?.title = "GMessages"
     }
 
     // MARK: - WKNavigationDelegate
