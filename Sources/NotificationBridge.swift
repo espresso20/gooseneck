@@ -3,7 +3,7 @@ import UserNotifications
 import WebKit
 import os
 
-private let logger = Logger(subsystem: "dev.local.gooseneck", category: "notify")
+private let logger = Logger(subsystem: "io.github.espresso20.gooseneck", category: "notify")
 
 // Shims the page's notification, permission and visibility APIs and forwards notifications to macOS.
 final class NotificationBridge: NSObject, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
