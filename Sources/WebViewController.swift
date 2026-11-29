@@ -1,0 +1,98 @@
+import AppKit
+import WebKit
+
+// Google rejects default WKWebView user agents, so present as desktop Safari.
+private let safariUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+
+final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDelegate {
+    private static let allowedDomains = ["google.com", "gstatic.com", "googleusercontent.com", "googleapis.com"]
+    private static let startURL = URL(string: "https://messages.google.com/web/conversations")!
+
+    private let webView: WKWebView
+
+    init() {
+        let configuration = WKWebViewConfiguration()
+        // Default store is persistent, which keeps the pairing across launches.
+        configuration.websiteDataStore = .default()
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        super.init(nibName: nil, bundle: nil)
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        webView.customUserAgent = safariUserAgent
+        webView.allowsBackForwardNavigationGestures = false
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func loadView() {
+        view = webView
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        webView.load(URLRequest(url: Self.startURL))
+    }
+
+    func reload() {
+        webView.reload()
+    }
+
+    // MARK: - WKNavigationDelegate
+
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.cancel)
+            return
+        }
+        if Self.isAllowed(url) {
+            decisionHandler(.allow)
+        } else {
+            NSWorkspace.shared.open(url)
+            decisionHandler(.cancel)
+        }
+    }
+
+    static func isAllowed(_ url: URL) -> Bool {
+        let scheme = url.scheme ?? ""
+        if scheme == "blob" || scheme == "data" || url.absoluteString == "about:blank" {
+            return true
+        }
+        let host = url.host ?? ""
+        return allowedDomains.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    // MARK: - WKUIDelegate
+
+    func webView(_ webView: WKWebView,
+                 createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction,
+                 windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            NSWorkspace.shared.open(url)
+        }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView,
+                 runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        if let window = webView.window {
+            panel.beginSheetModal(for: window) { response in
+                completionHandler(response == .OK ? panel.urls : nil)
+            }
+        } else {
+            panel.begin { response in
+                completionHandler(response == .OK ? panel.urls : nil)
+            }
+        }
+    }
+}
