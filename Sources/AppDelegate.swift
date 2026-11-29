@@ -58,6 +58,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         windowController?.webViewController.reload()
     }
 
+    @objc func showPairingCode(_ sender: Any?) {
+        windowController?.webViewController.showPairing()
+    }
+
     @objc func toggleLaunchAtLogin(_ sender: Any?) {
         do {
             if SMAppService.mainApp.status == .enabled {
@@ -141,6 +145,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                                       action: #selector(reloadPage(_:)),
                                       keyEquivalent: "r")
         reload.target = self
+        let pair = viewMenu.addItem(withTitle: "Pair with QR Code",
+                                    action: #selector(showPairingCode(_:)),
+                                    keyEquivalent: "")
+        pair.target = self
         viewItem.submenu = viewMenu
 
         // Window menu

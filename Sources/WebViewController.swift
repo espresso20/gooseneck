@@ -65,6 +65,11 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
         webView.reload()
     }
 
+    // Google Messages' QR code pairing page.
+    func showPairing() {
+        webView.load(URLRequest(url: URL(string: "https://messages.google.com/web/authentication")!))
+    }
+
     // Page titles like "Messages (3)" carry the unread count. Best effort: depends on the page.
     private func updateBadge(for title: String?) {
         var count = 0
