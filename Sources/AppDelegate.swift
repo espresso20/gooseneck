@@ -59,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     @objc func showPairingCode(_ sender: Any?) {
+        showMainWindow()
         windowController?.webViewController.showPairing()
     }
 
