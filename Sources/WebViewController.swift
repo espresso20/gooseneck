@@ -5,7 +5,9 @@ import WebKit
 private let safariUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
 final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDelegate {
-    private static let allowedDomains = ["google.com", "gstatic.com", "googleusercontent.com", "googleapis.com"]
+    // Sign-in hops through youtube.com (cookie sync) and regional google.<tld> hosts, so those stay in the app.
+    private static let allowedDomains = ["google.com", "gstatic.com", "googleusercontent.com", "googleapis.com", "youtube.com"]
+    private static let regionalGoogleRegex = try? NSRegularExpression(pattern: #"(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$"#)
     private static let startURL = URL(string: "https://messages.google.com/web/conversations")!
 
     private static let unreadRegex = try? NSRegularExpression(pattern: #"\((\d+)\)"#)
@@ -94,6 +96,11 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
             decisionHandler(.cancel)
             return
         }
+        // Frames inside the page (sign-in helpers, embeds) never go to the browser.
+        if let target = navigationAction.targetFrame, !target.isMainFrame {
+            decisionHandler(.allow)
+            return
+        }
         if Self.isAllowed(url) {
             decisionHandler(.allow)
         } else {
@@ -108,7 +115,11 @@ final class WebViewController: NSViewController, WKNavigationDelegate, WKUIDeleg
             return true
         }
         let host = url.host ?? ""
-        return allowedDomains.contains { host == $0 || host.hasSuffix("." + $0) }
+        if allowedDomains.contains(where: { host == $0 || host.hasSuffix("." + $0) }) {
+            return true
+        }
+        guard let regex = regionalGoogleRegex else { return false }
+        return regex.firstMatch(in: host, range: NSRange(host.startIndex..., in: host)) != nil
     }
 
     // MARK: - WKUIDelegate
